@@ -1,0 +1,510 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Estrategias del Chaco</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Concepto: mesa de campaña. Panel de decisiones a la izquierda, tableros de variables y mapa de recorridos a la derecha. */
+:root {
+  --bg: #E6E9E1; --surface: #F4F6F0; --ink: #1B231E; --muted: #55605A; --line: #C9CEC3;
+  --py: #1F4E8C; --bo: #2D6B3B; --warn: #B0432A; --good: #2D6B3B; --accent: var(--py);
+  --f-head: 'Space Grotesk', 'Segoe UI', sans-serif; --f-body: 'Inter', 'Segoe UI', sans-serif; --f-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1B221F; --ink: #E4E9E2; --muted: #9AA59B; --line: #2E3832;
+  --py: #86AEE8; --bo: #78C48A; --warn: #E48C70; --good: #78C48A; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1B221F; --ink: #E4E9E2; --muted: #9AA59B; --line: #2E3832;
+  --py: #86AEE8; --bo: #78C48A; --warn: #E48C70; --good: #78C48A; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); margin: 0;
+  padding-block: 24px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; } h3 { font-size: 1.05rem; }
+p { margin: 0; } .mono { font-family: var(--f-mono); }
+.label { font: 500 11px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-side="py"] { --accent: var(--py); } [data-side="bo"] { --accent: var(--bo); }
+
+header { display: grid; gap: 8px; max-width: 70ch; }
+header p { color: var(--muted); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; font-weight: 600; color: var(--muted); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.side { text-align: left; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; }
+.side[data-side="py"] { --c: var(--py); } .side[data-side="bo"] { --c: var(--bo); }
+.side[aria-pressed="true"] { outline: 2px solid var(--c); outline-offset: -1px; }
+.side b { font: 700 1.15rem var(--f-head); } .side span { color: var(--muted); font-size: .9rem; }
+.blurb { color: var(--muted); max-width: 75ch; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.card { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.card:hover { border-color: var(--accent); }
+.card p { color: var(--muted); font-size: .88rem; }
+.status { font: 500 12px var(--f-mono); color: var(--muted); }
+.status.ok { color: var(--accent); }
+
+.play { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.panel header { max-width: none; }
+.doctrina { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--muted); font-size: .9rem; }
+.q { font-size: 1.05rem; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; font-weight: 500; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; opacity: .55; }
+.opt.pick { opacity: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.fb { display: grid; gap: 10px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font: 500 11px var(--f-mono); padding: 3px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); }
+.tag.good { color: var(--good); border-color: var(--good); } .tag.bad { color: var(--warn); border-color: var(--warn); } .tag.hist { color: var(--accent); border-color: var(--accent); }
+.btn { background: var(--accent); color: var(--surface); border: 0; border-radius: 6px; padding: 10px 16px; font-weight: 600; justify-self: start; }
+.btn.alt { background: none; color: var(--ink); border: 1px solid var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.meters { display: grid; gap: 10px; }
+.m { display: grid; gap: 4px; }
+.m .top { display: flex; justify-content: space-between; gap: 8px; font-size: .85rem; }
+.bar { height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); transition: width .35s; }
+.m.bajas .bar i { background: var(--warn); }
+.delta { font: 500 12px var(--f-mono); }
+.delta.up { color: var(--good); } .delta.dn { color: var(--warn); }
+.pts { font: 500 12px var(--f-mono); color: var(--muted); }
+
+.result { display: grid; gap: 10px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.result h2 { color: var(--accent); }
+.scores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.score { border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: grid; gap: 2px; background: var(--bg); }
+.score b { font: 700 1.5rem var(--f-head); font-variant-numeric: tabular-nums; }
+.score span { font-size: .8rem; color: var(--muted); }
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
+summary { cursor: pointer; font-weight: 600; }
+.map { display: flex; gap: 10px; overflow-x: auto; padding: 12px 2px 4px; align-items: flex-start; }
+.mn { flex: 0 0 220px; border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: grid; gap: 6px; background: var(--bg); }
+.mn.on { border-color: var(--accent); }
+.mo { font-size: .82rem; padding: 6px 8px; border-radius: 4px; border: 1px solid transparent; display: grid; gap: 2px; }
+.mo small { color: var(--muted); font: 400 11px var(--f-mono); }
+.mo.pick { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.mo.h b::after { content: ' · histórica'; color: var(--accent); font: 500 11px var(--f-mono); }
+
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .9rem; }
+th, td { text-align: left; padding: 10px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font: 500 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+th.py { color: var(--py); } th.bo { color: var(--bo); }
+tr:last-child td { border-bottom: 0; }
+.stack { display: grid; gap: 14px; }
+
+@media (max-width: 760px) { .play { grid-template-columns: 1fr; } .sides { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+// Motor de logica: Guerra del Chaco. Datos + reglas, sin interfaz.
+// Opcion: o(texto, porque, [sorpresa, logistica, terreno, bajas], coherente, historica, siguiente)
+const VARS = ['sorpresa', 'logistica', 'terreno', 'bajas'];
+const ETIQ = { sorpresa: 'Sorpresa', logistica: 'Logística', terreno: 'Terreno', bajas: 'Bajas propias' };
+const INICIO = { sorpresa: 5, logistica: 5, terreno: 5, bajas: 2 };
+const o = (t, p, e, d, h, s) => ({ t, p, e, d: !!d, h: !!h, s });
+
+const ESCENARIOS = [
+  // ---------------- PARAGUAY ----------------
+  {
+    id: 'py-boqueron', bando: 'py', titulo: 'Boquerón', fecha: 'Septiembre de 1932',
+    doctrina: 'Corralito: infiltrarse por el monte y cortar agua y suministro',
+    espejo: ['bo-canada'], inicio: 'n1',
+    nodos: {
+      n1: { t: 'Reconocimiento', q: 'Boquerón es un fortín boliviano con trincheras, alambre y ametralladoras. El ejército paraguayo tiene menos hombres y menos material. ¿Cómo empezás?', op: [
+        o('Asalto frontal inmediato', 'Contra trincheras y ametralladoras el que ataca de frente paga con vidas, y Paraguay no tiene hombres de sobra.', [-1, 0, -1, 3], 0, 0, 'n2f'),
+        o('Abrir picadas y explorar el monte', 'Los exploradores abren senderos ocultos para llegar a los flancos y a la retaguardia sin ser vistos.', [2, 0, 2, 0], 1, 1, 'n2'),
+        o('Esperar refuerzos sin explorar', 'Se gana tiempo, pero el enemigo refuerza su posición y nadie conoce el terreno.', [-1, 1, -1, 0], 0, 0, 'n2')] },
+      n2f: { t: 'El asalto se estanca', q: 'El asalto frontal no avanza y las bajas suben. ¿Insistís o cambiás de método?', op: [
+        o('Insistir con otro asalto', 'Repetir lo que falló multiplica las bajas sin cambiar el resultado.', [0, -1, 0, 3], 0, 0, 'n3'),
+        o('Cambiar a picadas por los flancos', 'Se corrige tarde, pero se vuelve a la lógica del movimiento.', [1, 0, 2, 0], 1, 0, 'n2')] },
+      n2: { t: 'Rodear', q: 'Ya hay picadas que llegan a la retaguardia boliviana. ¿Qué hacés con las tropas?', op: [
+        o('Cerrar el cerco: cortar el camino de suministro y el agua', 'Aislada y sin agua, la guarnición queda atrapada dentro de su propia fortificación.', [2, 1, 1, 0], 1, 1, 'n3'),
+        o('Sitiar solo el frente', 'La guarnición sigue recibiendo apoyo por detrás.', [0, 0, 0, 1], 0, 0, 'n3'),
+        o('Dividir la fuerza en ataques menores', 'Se pierde la concentración y se regala la iniciativa.', [-1, -1, 0, 2], 0, 0, 'n3')] },
+      n3: { t: 'Cierre del cerco', q: 'El corralito se cierra y la guarnición tiene poca agua. ¿Cómo lo terminás?', op: [
+        o('Mantener el cerco y esperar la sed', 'La rendición llega por aislamiento y sed, sin un asalto final costoso.', [1, 1, 1, 0], 1, 1, 'FIN'),
+        o('Asaltar el cerco para acelerar', 'Se cambia ventaja por bajas: el defensor vuelve a ser fuerte.', [0, -1, 0, 3], 0, 0, 'FIN'),
+        o('Aflojar el cerco para evitar bajas', 'El enemigo puede abrirse paso o recibir agua.', [-2, -1, -1, 0], 0, 0, 'FIN')] }
+    },
+    finales: [
+      [21, 'Rendición por sed y aislamiento', 'La guarnición se rinde sin asalto final. Es lo que ocurrió en Boquerón (1932) y se repitió en Campo Vía (1933): cerco, corte de agua y rendición.'],
+      [13, 'Cerco logrado, con costo', 'El cerco funciona, pero tus bajas fueron más altas de lo necesario. El método es correcto; los desvíos salen caros.'],
+      [10, 'Posición estancada', 'Ni el cerco ni el asalto resolvieron la posición. Sin movimiento, el defensor aprovecha su fortificación.'],
+      [-99, 'Desgaste que Paraguay no puede pagar', 'Con menos hombres y material, una guerra de desgaste frontal favorece al otro bando.']]
+  },
+  {
+    id: 'py-nanawa', bando: 'py', titulo: 'Nanawa', fecha: 'Enero y julio de 1933',
+    doctrina: 'Defensa elástica: trincheras camufladas, fuego cruzado y contraataque rápido',
+    espejo: ['bo-nanawa'], inicio: 'n1',
+    nodos: {
+      n1: { t: 'Preparar la posición', q: 'Nanawa es un punto clave y Bolivia va a atacar en oleadas, con artillería y aviación. ¿Cómo organizás la defensa?', op: [
+        o('Trincheras camufladas y nidos de ametralladoras cruzados', 'Cada oleada recibe fuego desde varios ángulos sin ver de dónde viene.', [1, 0, 2, 0], 1, 1, 'n2'),
+        o('Una sola línea visible, todos al frente', 'La artillería enemiga ve el objetivo y no hay profundidad.', [-1, 0, -1, 2], 0, 0, 'n2'),
+        o('Abandonar Nanawa y retroceder', 'Se pierde un punto clave sin haberlo defendido.', [0, 1, -2, 0], 0, 0, 'n2')] },
+      n2: { t: 'Primera oleada', q: 'Llega la oleada boliviana apoyada por artillería y aviación. ¿Qué hacés?', op: [
+        o('Dejar que se acerquen y abrir fuego cruzado', 'Las ametralladoras cruzadas frenan la oleada a corta distancia.', [1, 0, 2, 0], 1, 1, 'n3'),
+        o('Salir a enfrentarlos en campo abierto', 'En campo abierto, la artillería y la aviación enemiga juegan a su favor.', [-1, -1, -1, 3], 0, 0, 'n3'),
+        o('Disparar de lejos desde las trincheras', 'Delata las posiciones sin causar daño real.', [-1, 0, 0, 1], 0, 0, 'n3')] },
+      n3: { t: 'Oleada rota', q: 'La oleada se rompe y se desordena. ¿Qué hacés ahora?', op: [
+        o('Contraataque rápido y vuelta a la trinchera', 'Se aprovecha el desorden y se regresa a la protección antes de la respuesta.', [1, 0, 1, 0], 1, 1, 'FIN'),
+        o('Perseguirlos hasta sus líneas', 'Se sale de la defensa y se pierde la ventaja del terreno.', [-1, -1, -1, 3], 0, 0, 'FIN'),
+        o('No contraatacar', 'El enemigo se reorganiza y vuelve a atacar.', [-1, 0, 0, 0], 0, 0, 'FIN')] }
+    },
+    finales: [
+      [18, 'Defensa que desgasta al atacante', 'Las oleadas se rompen contra la posición y el atacante gasta sus mejores tropas. Así se sostuvo Nanawa.'],
+      [13, 'Se sostiene la posición', 'Nanawa resiste, aunque con más desgaste propio del necesario.'],
+      [9, 'Posición en riesgo', 'La defensa aguanta a medias y el atacante conserva iniciativa.'],
+      [-99, 'Posición perdida o desangrada', 'Sin camuflaje, fuego cruzado ni contraataque medido, la defensa se desgasta antes que el atacante.']]
+  },
+  {
+    id: 'py-lineas', bando: 'py', titulo: 'Repliegue a Puerto Casado', fecha: 'Inicio de la guerra',
+    doctrina: 'Líneas logísticas cortas: acortar las propias y alargar las del rival',
+    espejo: ['bo-mando'], inicio: 'n1',
+    nodos: {
+      n1: { t: 'Dónde pararse', q: 'Bolivia avanza por el Chaco. La base paraguaya está sobre el río Paraguay (Puerto Casado). ¿Qué hacés?', op: [
+        o('Retroceder hacia el río y acortar el abastecimiento', 'Cada kilómetro que retrocede Paraguay es un kilómetro más de ruta para Bolivia.', [0, 3, 0, 0], 1, 1, 'n2'),
+        o('Avanzar al interior para defender cada fortín lejano', 'Se alargan las propias rutas y se dispersan las fuerzas.', [0, -3, -1, 2], 0, 0, 'n2'),
+        o('Quedarse a mitad de camino sin base clara', 'No se gana distancia ni protección.', [-1, -1, 0, 1], 0, 0, 'n2')] },
+      n2: { t: 'Rutas del rival', q: 'Las rutas bolivianas se alargan. ¿Qué hacés con ellas?', op: [
+        o('Hostigar y cortar con patrullas por el monte', 'Un agua y un suministro más largos son más fáciles de cortar.', [2, 1, 2, 0], 1, 1, 'n3'),
+        o('Defender toda la ruta con tropas fijas', 'Muchas tropas inmóviles cuidando todo y fuertes en ninguna parte.', [-1, -1, 0, 2], 0, 0, 'n3'),
+        o('Ignorar las rutas del enemigo', 'El rival no paga ningún costo por su distancia.', [-1, 0, 0, 0], 0, 0, 'n3')] },
+      n3: { t: 'Cuándo contraatacar', q: 'Bolivia está lejos de sus centros urbanos y Paraguay cerca de su base. ¿Cuándo contraatacás?', op: [
+        o('Cuando el enemigo está cansado, sediento y lejos de su base', 'La distancia ya trabajó a favor del que acortó sus líneas.', [1, 1, 1, 0], 1, 1, 'FIN'),
+        o('De inmediato, sin esperar', 'Se ataca antes de que la distancia haga efecto.', [0, -1, 0, 2], 0, 0, 'FIN'),
+        o('Esperar sin contraatacar nunca', 'La ventaja logística no se convierte en nada.', [-1, 0, 0, 0], 0, 0, 'FIN')] }
+    },
+    finales: [
+      [18, 'La distancia trabaja a tu favor', 'Con rutas cortas propias y largas del rival, el enemigo llega agotado y sin suministro al momento de contraatacar.'],
+      [13, 'Ventaja logística parcial', 'Tu logística es mejor, pero no la convertiste del todo en ventaja de combate.'],
+      [9, 'Ventaja desaprovechada', 'La geografía te ofrecía una ventaja que no terminaste de usar.'],
+      [-99, 'Logística que se rompe', 'Con rutas largas o dispersas, la propia distancia se vuelve contra vos.']]
+  },
+  {
+    id: 'py-extranjeros', bando: 'py', titulo: 'Rusos blancos y voluntarios', fecha: '1932 a 1935',
+    doctrina: 'Extranjeros subordinados al mando paraguayo, con roles técnicos y de exploración',
+    espejo: ['bo-mando'], inicio: 'n1',
+    nodos: {
+      n1: { t: 'Qué rol darles', q: 'Llegan exiliados del Imperio ruso (rusos blancos) y voluntarios sudamericanos, veteranos de la Primera Guerra Mundial y de la Revolución Rusa. ¿Qué rol les das?', op: [
+        o('Exploradores, técnicos y comandantes tácticos bajo mando paraguayo', 'Aportan experiencia sin quitar la dirección estratégica a Estigarribia.', [1, 0, 2, 0], 1, 1, 'n2'),
+        o('Mando supremo de la guerra', 'La estrategia pasa a quien no conoce el monte ni el ejército propio.', [0, 0, -1, 1], 0, 0, 'n2'),
+        o('Dejarlos sin tarea', 'Se desperdicia la experiencia.', [-1, 0, -1, 0], 0, 0, 'n2')] },
+      n2: { t: 'Conocimiento del terreno', q: 'Algunos cartografiaron el Chaco durante años y aprendieron de las etnias locales. ¿Cómo usás ese conocimiento?', op: [
+        o('Mapas de picadas y guías locales para moverse y encontrar agua', 'Es la base de los corralitos: saber por dónde pasar sin ser visto.', [2, 1, 2, 0], 1, 1, 'n3'),
+        o('Guardar los mapas sin usarlos', 'El conocimiento queda parado.', [-1, 0, -1, 0], 0, 0, 'n3'),
+        o('Copiar tácticas europeas tal cual', 'Las tácticas de campo abierto no funcionan en el monte cerrado.', [-1, 0, -1, 2], 0, 0, 'n3')] },
+      n3: { t: 'Quién decide', q: 'La estrategia general la dirige Estigarribia. ¿Cómo se decide?', op: [
+        o('Decide el mando paraguayo; los extranjeros asesoran y ejecutan', 'Hay una sola conducción y mucha experiencia técnica alrededor.', [1, 1, 1, 0], 1, 1, 'FIN'),
+        o('Impone la estrategia el extranjero más veterano', 'Se pierde la unidad con el mando local.', [0, 0, -1, 1], 0, 0, 'FIN'),
+        o('Cada oficial hace lo que quiere', 'Sin conducción, las acciones no se suman.', [-2, -1, -1, 1], 0, 0, 'FIN')] }
+    },
+    finales: [
+      [18, 'Experiencia ajena, conducción propia', 'Los extranjeros multiplican la movilidad y el conocimiento del terreno sin desplazar al mando paraguayo.'],
+      [13, 'Aporte útil, mal aprovechado', 'La experiencia suma, pero parte de ella no se transformó en ventaja.'],
+      [9, 'Aporte limitado', 'Los extranjeros están presentes, pero su saber no llega al campo de batalla.'],
+      [-99, 'Mando confuso', 'Quien conoce la guerra europea no necesariamente conoce el Chaco, y sin una conducción clara el aporte se pierde.']]
+  },
+
+  // ---------------- BOLIVIA ----------------
+  {
+    id: 'bo-nanawa', bando: 'bo', titulo: 'Nanawa', fecha: 'Enero a julio de 1933',
+    doctrina: 'Etapa Kundt: ofensiva frontal masiva y guerra de desgaste con artillería pesada y aviación',
+    espejo: ['py-nanawa'], inicio: 'n1',
+    nodos: {
+      n1: { t: 'Cómo atacar', q: 'Hans Kundt, formado en la Primera Guerra Mundial, busca aniquilar al ejército paraguayo. Nanawa está fortificada en el monte. ¿Cómo atacás?', op: [
+        o('Asalto frontal masivo con artillería pesada y aviación', 'Es la doctrina de Kundt, heredada de la guerra de trincheras europea.', [-2, -1, -2, 4], 1, 1, 'n2'),
+        o('Rodear por el monte abriendo picadas', 'Evita las trincheras, pero depende de un conocimiento del terreno que el ejército boliviano casi no tiene.', [2, 0, 1, 0], 0, 0, 'n2'),
+        o('Sitiar y esperar', 'La posición no está aislada, así que el sitio no la rinde.', [0, -1, 0, 1], 0, 0, 'n2')] },
+      n2: { t: 'Contra las ametralladoras', q: 'Las oleadas chocan con nidos de ametralladoras cruzados. ¿Qué hacés?', op: [
+        o('Repetir el asalto con más hombres', 'Más hombres contra la misma defensa produce más bajas, no más avance.', [-1, -1, -1, 4], 1, 1, 'n3'),
+        o('Suspender el asalto y buscar los flancos', 'Se reconoce que el método no funciona.', [1, 0, 1, 0], 0, 0, 'n3'),
+        o('Pedir más artillería y esperar', 'La artillería pesada se mueve mal por el monte.', [0, -1, 0, 1], 1, 0, 'n3')] },
+      n3: { t: 'Tropas agotadas', q: 'Tus mejores tropas están agotadas. ¿Qué decidís?', op: [
+        o('Seguir con la guerra de desgaste', 'El desgaste golpea más a quien ataca en terreno ajeno.', [-1, -1, -1, 3], 1, 1, 'FIN'),
+        o('Retirarse y cambiar de método', 'Se conserva fuerza para otra etapa.', [1, 0, 1, 0], 0, 0, 'FIN'),
+        o('Esperar refuerzos desde lejos', 'Los refuerzos tardan mucho en llegar al frente.', [-1, -2, 0, 1], 0, 0, 'FIN')] }
+    },
+    finales: [
+      [18, 'Se abre una vía distinta', 'Cambiar el método habría evitado el desgaste. La historia fue otra: el asalto frontal fracasó en Nanawa y agotó a las mejores tropas.'],
+      [13, 'Se conserva la fuerza', 'Se limita el daño, aunque sin cumplir el objetivo de aniquilar al enemigo.'],
+      [9, 'Estancamiento costoso', 'La posición no cae y las bajas siguen subiendo.'],
+      [-99, 'Fracaso del asalto frontal', 'Tal como ocurrió en Nanawa: defensas bien preparadas en el monte agotan la ofensiva frontal.']]
+  },
+  {
+    id: 'bo-villamontes', bando: 'bo', titulo: 'Villamontes', fecha: '1934 a 1935',
+    doctrina: 'Etapa Peñaranda y Bilbao Rioja: defensa escalonada en profundidad con fuerte apoyo de artillería',
+    espejo: ['py-lineas'], inicio: 'n1',
+    nodos: {
+      n1: { t: 'Organizar el terreno', q: 'Tras la destitución de Kundt, el mando boliviano abandona los asaltos frontales. Paraguay avanza hacia Villamontes, una zona de monte y cerros más favorable para defender. ¿Cómo organizás?', op: [
+        o('Líneas defensivas sucesivas aprovechando el terreno', 'Si cae una línea, la siguiente absorbe el avance y lo desgasta.', [1, 1, 2, 0], 1, 1, 'n2'),
+        o('Una sola línea al frente', 'Si se rompe, no hay nada detrás.', [-1, 0, 0, 2], 0, 0, 'n2'),
+        o('Seguir con el asalto frontal', 'Repite el error de la etapa anterior.', [-2, -1, -1, 3], 0, 0, 'n2')] },
+      n2: { t: 'La artillería', q: 'El avance paraguayo llega con líneas largas y cansancio. ¿Qué hacés con la artillería?', op: [
+        o('Fuerte apoyo sobre la zona de avance paraguayo', 'Aquí la artillería rinde: el enemigo se acerca por terreno conocido.', [1, 1, 1, 0], 1, 1, 'n3'),
+        o('Dispersarla en pequeños grupos', 'Pierde concentración de fuego.', [-1, -1, 0, 1], 0, 0, 'n3'),
+        o('Dejarla sin munición ni coordinación', 'Es un arma que no dispara.', [-1, -2, 0, 1], 0, 0, 'n3')] },
+      n3: { t: 'Frenar y devolver', q: 'El avance paraguayo se frena. ¿Y ahora?', op: [
+        o('Mantener la defensa y contraatacar cuando está agotado', 'Se ataca solo cuando la ventaja ya es propia.', [1, 0, 1, 0], 1, 1, 'FIN'),
+        o('Retroceder más', 'Se regala terreno ya defendido.', [-1, 0, -1, 0], 0, 0, 'FIN'),
+        o('Contraatacar sin preparación', 'Se vuelve a pagar bajas sin ventaja.', [0, -1, 0, 3], 0, 0, 'FIN')] }
+    },
+    finales: [
+      [18, 'Avance frenado y contraofensiva', 'La defensa en profundidad detiene el avance paraguayo y permite contraofensivas exitosas.'],
+      [13, 'Avance frenado', 'El frente aguanta, aunque sin aprovechar del todo el desgaste del enemigo.'],
+      [9, 'Defensa frágil', 'El frente resiste, pero con poca reserva.'],
+      [-99, 'Línea rota', 'Sin profundidad ni artillería coordinada, la defensa se rompe.']]
+  },
+  {
+    id: 'bo-canada', bando: 'bo', titulo: 'Cañada Strongest', fecha: '1934',
+    doctrina: 'Contraofensiva: aplicar a Paraguay su propia táctica de cerco',
+    espejo: ['py-boqueron'], inicio: 'n1',
+    nodos: {
+      n1: { t: 'Flancos descubiertos', q: 'Unidades paraguayas avanzan por el monte y sus flancos quedan descubiertos. ¿Qué hacés?', op: [
+        o('Tomar los flancos y la retaguardia', 'Es el corralito paraguayo, ahora aplicado al revés.', [2, 0, 2, 0], 1, 1, 'n2'),
+        o('Frenar de frente', 'Se pierde la oportunidad que da el flanco abierto.', [-1, 0, 0, 2], 0, 0, 'n2'),
+        o('Retroceder sin combatir', 'Se regala el terreno y la iniciativa.', [-1, 0, -1, 0], 0, 0, 'n2')] },
+      n2: { t: 'Aislar', q: 'Los paraguayos quedan separados de sus líneas. ¿Cómo cerrás?', op: [
+        o('Cortar el agua y el abastecimiento', 'Sin agua ni suministro, la resistencia dura poco.', [2, 1, 1, 0], 1, 1, 'n3'),
+        o('Atacar el centro', 'Se cambia el cerco por un asalto.', [0, 0, 0, 3], 0, 0, 'n3'),
+        o('Dejar un hueco sin vigilar', 'Por el hueco se escapan o llegan refuerzos.', [-2, -1, 0, 0], 0, 0, 'n3')] },
+      n3: { t: 'Cierre', q: 'El cerco ya se cierra. ¿Cómo lo terminás?', op: [
+        o('Mantener el cerco hasta la rendición', 'El aislamiento hace el trabajo.', [1, 1, 1, 0], 1, 1, 'FIN'),
+        o('Asalto final', 'Se pagan bajas que el cerco ya evitaba.', [0, 0, 0, 3], 0, 0, 'FIN'),
+        o('Levantar el cerco', 'Se deshace lo ganado.', [-2, 0, -1, 0], 0, 0, 'FIN')] }
+    },
+    finales: [
+      [21, 'Corralito devuelto', 'Bolivia aplica a Paraguay su propia táctica de cerco y obtiene una victoria clara.'],
+      [13, 'Cerco con costo', 'El cerco funciona, pero con más bajas de las necesarias.'],
+      [10, 'Cerco incompleto', 'Una parte logra escapar o recibir apoyo.'],
+      [-99, 'Oportunidad perdida', 'El flanco abierto no se convirtió en ventaja.']]
+  },
+  {
+    id: 'bo-mando', bando: 'bo', titulo: 'Mando alemán y caminos', fecha: '1932 a 1933',
+    doctrina: 'Asesores alemanes (escuela prusiana) y chilenos; mando supremo extranjero; fuerza proyectada por caminos abiertos',
+    espejo: ['py-lineas', 'py-extranjeros'], inicio: 'n1',
+    nodos: {
+      n1: { t: 'Quién manda y cómo', q: 'Los asesores alemanes de escuela prusiana y chilenos modernizaron el ejército boliviano, y Kundt tiene el mando supremo. El Chaco es monte cerrado y árido, a miles de kilómetros de las ciudades bolivianas. ¿Qué ordenás?', op: [
+        o('Mando supremo con tácticas rígidas de guerra europea', 'Funcionaron en otro escenario, pero el monte cerrado castiga la rigidez.', [-1, -1, -2, 2], 1, 1, 'n2'),
+        o('Adaptar la táctica al monte con guías locales', 'La adaptación al terreno fue baja del lado boliviano.', [1, 0, 2, 0], 0, 0, 'n2'),
+        o('Delegar al mando local sin coordinación', 'Se pierde el mando unificado sin ganar adaptación.', [-1, -1, 0, 1], 0, 0, 'n2')] },
+      n2: { t: 'Cómo moverse', q: 'Camiones, artillería pesada y tropas dependen de caminos abiertos. ¿Cómo movés la fuerza?', op: [
+        o('Por caminos abiertos con vehículos pesados', 'Los movimientos son visibles y previsibles.', [-1, -1, -1, 1], 1, 1, 'n3'),
+        o('Abrir picadas y dividir la carga en grupos ligeros', 'Se gana sorpresa, pero se pierde potencia de fuego pesada.', [1, 1, 1, 0], 0, 0, 'n3'),
+        o('Esperar a que el camino mejore', 'La guerra no espera.', [-1, -1, 0, 0], 0, 0, 'n3')] },
+      n3: { t: 'Agua y suministro', q: 'Las líneas de agua y abastecimiento miden cientos de kilómetros. ¿Cómo lo resolvés?', op: [
+        o('Seguir proyectando fuerza desde lejos', 'Cada kilómetro más aumenta el costo y el riesgo de corte.', [-1, -2, -1, 1], 1, 1, 'FIN'),
+        o('Acortar la línea con depósitos de agua y ganar terreno cerca de la base', 'Invierte la lógica del rival: menos distancia para vos.', [1, 2, 1, 0], 0, 0, 'FIN'),
+        o('Pedir más hombres sin cambiar nada', 'Más hombres a través de la misma distancia necesitan más agua y más suministro.', [-1, -1, 0, 1], 0, 0, 'FIN')] }
+    },
+    finales: [
+      [18, 'Un ejército adaptado al Chaco', 'Con adaptación al monte y logística corta, la fuerza proyectada habría sido distinta. No fue lo que ocurrió.'],
+      [13, 'Adaptación parcial', 'Se corrigen algunos problemas, pero la rigidez sigue costando.'],
+      [9, 'Proyección costosa', 'Se sostiene la fuerza en el frente, pero con un costo logístico enorme.'],
+      [-99, 'Rigidez europea en el monte', 'Tácticas rígidas, caminos abiertos y distancias largas: la combinación que explica el desgaste boliviano de la primera etapa.']]
+  }
+];
+
+// ---------------- Reglas ----------------
+const clamp = (x) => Math.max(0, Math.min(10, x));
+
+function nuevoEstado(esc) {
+  return { vars: { ...INICIO }, nodo: esc.inicio, hist: [], fin: false };
+}
+
+function elegir(esc, st, i) {
+  if (st.fin) throw new Error('El recorrido ya terminó');
+  const nodo = esc.nodos[st.nodo];
+  const op = nodo.op[i];
+  if (!op) throw new Error('Opción inexistente');
+  const v = { ...st.vars };
+  VARS.forEach((k, j) => { v[k] = clamp(v[k] + op.e[j]); });
+  const hist = st.hist.concat([{ nodo: st.nodo, op: i, d: op.d, h: op.h }]);
+  const fin = op.s === 'FIN';
+  return { vars: v, nodo: fin ? st.nodo : op.s, hist, fin };
+}
+
+function puntaje(v) { return v.sorpresa + v.logistica + v.terreno - v.bajas; }
+
+function resultado(esc, st) {
+  const p = puntaje(st.vars);
+  const f = esc.finales.find((x) => p >= x[0]);
+  const n = st.hist.length;
+  return {
+    puntaje: p,
+    nivel: esc.finales.indexOf(f),
+    titulo: f[1], texto: f[2],
+    coherencia: st.hist.filter((x) => x.d).length / n,
+    historico: st.hist.filter((x) => x.h).length / n
+  };
+}
+
+// ---------------- Validación ----------------
+function recorridos(esc) {
+  const out = [];
+  (function rec(nodo, st) {
+    esc.nodos[nodo].op.forEach((op, i) => {
+      const s2 = elegir(esc, st, i);
+      if (s2.fin) out.push(s2); else rec(s2.nodo, s2);
+    });
+  })(esc.inicio, nuevoEstado(esc));
+  return out;
+}
+
+function validar() {
+  const informe = [];
+  let ok = true;
+  for (const esc of ESCENARIOS) {
+    const ids = Object.keys(esc.nodos);
+    const errores = [];
+    if (!esc.nodos[esc.inicio]) errores.push('falta nodo inicial');
+    ids.forEach((id) => esc.nodos[id].op.forEach((op) => {
+      if (op.s !== 'FIN' && !esc.nodos[op.s]) errores.push(`${id}: siguiente inexistente ${op.s}`);
+      if (op.e.length !== 4) errores.push(`${id}: efectos mal formados`);
+    }));
+    // ciclos y alcanzabilidad
+    const visto = new Set(); const pila = new Set(); let ciclo = false; let prof = 0;
+    (function dfs(id, d) {
+      if (pila.has(id)) { ciclo = true; return; }
+      prof = Math.max(prof, d);
+      if (visto.has(id) && !pila.has(id)) { /* ya explorado */ }
+      visto.add(id); pila.add(id);
+      esc.nodos[id].op.forEach((op) => { if (op.s !== 'FIN' && esc.nodos[op.s]) dfs(op.s, d + 1); });
+      pila.delete(id);
+    })(esc.inicio, 1);
+    if (ciclo) errores.push('hay ciclo');
+    ids.forEach((id) => { if (!visto.has(id)) errores.push('nodo inalcanzable ' + id); });
+    const rs = errores.length ? [] : recorridos(esc);
+    const niveles = [0, 0, 0, 0];
+    let hist = 0;
+    const ptos = rs.map((s) => { const r = resultado(esc, s); niveles[r.nivel]++; if (r.historico === 1) hist++; return r.puntaje; });
+    niveles.forEach((c, i) => { if (!c && !errores.length) errores.push('final inalcanzable nivel ' + i); });
+    if (!errores.length && hist !== 1) errores.push('camino histórico no único: ' + hist);
+    if (errores.length) ok = false;
+    informe.push({ id: esc.id, nodos: ids.length, profundidad: prof, recorridos: rs.length, min: Math.min(...ptos), max: Math.max(...ptos), niveles, errores });
+  }
+  return { ok, informe };
+}
+
+if (typeof module !== 'undefined') module.exports = { VARS, ETIQ, INICIO, ESCENARIOS, nuevoEstado, elegir, resultado, puntaje, recorridos, validar };
+
+</script>
+<script>
+const LADOS = {
+  py: { n: 'Paraguay', lema: 'Movimiento y cerco', txt: 'Dirigido por Estigarribia. Compensa su inferioridad numérica y material con movilidad, sigilo y conocimiento del terreno: corralitos, defensa elástica y líneas logísticas cortas.' },
+  bo: { n: 'Bolivia', lema: 'Del asalto frontal a la defensa en profundidad', txt: 'Primero la ofensiva frontal masiva de Kundt (1932 a 1933); después la defensa escalonada de Peñaranda y Bilbao Rioja (1934 a 1935), con contraofensivas como Cañada Strongest.' }
+};
+const COMPARA = {
+  estrategia: { cab: ['Aspecto', 'Estrategia de Paraguay', 'Estrategia de Bolivia'], filas: [
+    ['Táctica insignia', 'Infiltración por el monte y cerco («corralito»).', 'Asalto frontal masivo (1933), luego defensa escalonada (1934 a 1935).'],
+    ['Uso del terreno', 'Aprovecha el monte cerrado para ocultar movimientos.', 'Depende de caminos abiertos para mover tropas y vehículos pesados.'],
+    ['Factor logístico', 'Acorta sus líneas y corta el agua y los suministros al rival.', 'Proyecta fuerza a miles de kilómetros de sus centros urbanos.']] },
+  extranjeros: { cab: ['Aspecto', 'En Paraguay', 'En Bolivia'], filas: [
+    ['Origen principal', 'Exiliados del Imperio ruso (rusos blancos) y voluntarios sudamericanos.', 'Oficiales alemanes (escuela prusiana) y asesores chilenos.'],
+    ['Nivel de mando', 'Subordinados al mando paraguayo (Estigarribia); roles técnicos, de exploración y combate táctico.', 'Mando supremo directo en la primera mitad de la guerra (Hans Kundt).'],
+    ['Adaptación al terreno', 'Alta: cartografiaron el Chaco durante años y aprendieron de las etnias locales.', 'Baja: aplicaron tácticas rígidas de guerra europea en un entorno selvático y árido.']] }
+};
+const S = { tab: 'jugar', side: 'py', id: null, st: null, fb: null, done: {} };
+const $ = (s) => document.querySelector(s);
+const esc_ = (id) => ESCENARIOS.find((e) => e.id === id);
+const pct = (x) => Math.round(x * 100) + '%';
+
+function meters(vars, op) {
+  return '<div class="meters">' + VARS.map((k, j) => {
+    const d = op ? op.e[j] : 0;
+    const cls = d === 0 ? '' : ((k === 'bajas') === (d > 0) ? 'dn' : 'up');
+    return `<div class="m ${k}"><div class="top"><span>${ETIQ[k]}</span><span>${vars[k]}/10${d ? ` <span class="delta ${cls}">${d > 0 ? '+' : ''}${d}</span>` : ''}</span></div><div class="bar"><i style="width:${vars[k] * 10}%"></i></div></div>`;
+  }).join('') + '</div>';
+}
+
+function mapa(esc, st) {
+  const nodos = Object.keys(esc.nodos);
+  const elegidas = {}; st.hist.forEach((h) => { elegidas[h.nodo] = h.op; });
+  return '<div class="map">' + nodos.map((id) => {
+    const n = esc.nodos[id];
+    return `<div class="mn ${id in elegidas ? 'on' : ''}"><h3>${n.t}</h3>` + n.op.map((op, i) => {
+      const dest = op.s === 'FIN' ? 'termina' : 'va a «' + esc.nodos[op.s].t + '»';
+      return `<div class="mo ${elegidas[id] === i ? 'pick' : ''} ${op.h ? 'h' : ''}"><b>${op.t}</b><small>${dest}</small></div>`;
+    }).join('') + '</div>';
+  }).join('') + '</div>';
+}
+
+function vistaLista() {
+  const L = LADOS[S.side];
+  const lista = ESCENARIOS.filter((e) => e.bando === S.side);
+  return `<div class="sides">${['py', 'bo'].map((k) => `<button class="side" data-side="${k}" data-a="lado" data-v="${k}" aria-pressed="${S.side === k}"><b>${LADOS[k].n}</b><span>${LADOS[k].lema}</span></button>`).join('')}</div>
+  <p class="blurb">${L.txt}</p>
+  <div class="cards" data-side="${S.side}">${lista.map((e) => {
+    const d = S.done[e.id];
+    return `<button class="card" data-a="abrir" data-v="${e.id}"><span class="label">${e.fecha}</span><h3>${e.titulo}</h3><p>${e.doctrina}</p><span class="status ${d ? 'ok' : ''}">${d ? 'Completado: ' + d.titulo : 'Sin jugar'}</span></button>`;
+  }).join('')}</div>
+  <details><summary>Cómo funciona</summary><div class="stack" style="margin-top:10px"><p>Cada escenario tiene 3 o 4 decisiones y un máximo de 30 recorridos posibles. Cada decisión mueve cuatro variables: sorpresa, logística, terreno y bajas propias. Al final se suma sorpresa, logística y terreno y se resta bajas.</p><p>Se muestran dos medidas aparte: cuánto coincidiste con la doctrina del bando y cuánto con lo que ocurrió en la historia. En los escenarios bolivianos de la etapa Kundt, seguir la doctrina lleva al fracaso, y eso es parte de la lección.</p></div></details>`;
+}
+
+function vistaJuego() {
+  const esc = esc_(S.id); const st = S.st; const fb = S.fb;
+  const nodo = esc.nodos[st.nodo];
+  const vars = fb ? fb.next.vars : st.vars;
+  let izq = `<header><span class="label">${esc.fecha}</span><h2 id="foco" tabindex="-1">${esc.titulo}</h2></header><p class="doctrina">${esc.doctrina}</p>`;
+  if (st.fin) {
+    const r = resultado(esc, st);
+    izq += `<div class="result"><span class="label">Resultado</span><h2>${r.titulo}</h2><p>${r.texto}</p>
+      <div class="scores"><div class="score"><b>${pct(r.coherencia)}</b><span>Coherencia con la doctrina</span></div><div class="score"><b>${pct(r.historico)}</b><span>Coincidencia con la historia</span></div></div>
+      <span class="pts">Puntaje ${r.puntaje} (sorpresa + logística + terreno − bajas)</span>
+      <div class="row"><button class="btn" data-a="reiniciar">Probar otro camino</button><button class="btn alt" data-a="volver">Elegir otro escenario</button>${esc.espejo.map((id) => `<button class="btn alt" data-a="abrir" data-v="${id}">Ver el otro lado: ${esc_(id).titulo} (${LADOS[esc_(id).bando].n})</button>`).join('')}</div></div>`;
+  } else {
+    izq += `<span class="label">Decisión ${st.hist.length + 1} · ${nodo.t}</span><p class="q">${nodo.q}</p><div class="opts">${nodo.op.map((op, i) => `<button class="opt ${fb && fb.i === i ? 'pick' : ''}" data-a="elegir" data-v="${i}" ${fb ? 'disabled' : ''}>${op.t}</button>`).join('')}</div>`;
+    if (fb) {
+      const op = nodo.op[fb.i];
+      izq += `<div class="fb"><div class="tags"><span class="tag ${op.d ? 'good' : 'bad'}">${op.d ? 'Coherente con la doctrina' : 'Fuera de la doctrina'}</span>${op.h ? '<span class="tag hist">Camino histórico</span>' : ''}</div><p>${op.p}</p><button class="btn" data-a="seguir">${fb.next.fin ? 'Ver resultado' : 'Continuar'}</button></div>`;
+    }
+  }
+  const der = `<div class="panel"><span class="label">Variables del frente</span>${meters(vars, fb ? nodo.op[fb.i] : null)}</div>`;
+  return `<div><button class="btn alt" data-a="volver">← Escenarios</button></div>
+    <div class="play" data-side="${esc.bando}"><div class="panel">${izq}</div>${der}</div>
+    <details data-side="${esc.bando}" ${st.fin ? 'open' : ''}><summary>Mapa de decisiones de este escenario</summary>${mapa(esc, fb ? fb.next : st)}</details>`;
+}
+
+function vistaCompara() {
+  const t = (c) => `<div class="tablewrap"><table><thead><tr><th>${c.cab[0]}</th><th class="py">${c.cab[1]}</th><th class="bo">${c.cab[2]}</th></tr></thead><tbody>${c.filas.map((f) => `<tr><td><b>${f[0]}</b></td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="stack"><h2>Comparación estratégica</h2>${t(COMPARA.estrategia)}<h2>Militares extranjeros: impacto en ambos bandos</h2>${t(COMPARA.extranjeros)}</div>`;
+}
+
+function render(foco) {
+  const jugando = S.tab === 'jugar' && S.id;
+  const cuerpo = S.tab === 'comparar' ? vistaCompara() : (jugando ? vistaJuego() : vistaLista());
+  $('#app').innerHTML = `<header><span class="label">Guerra del Chaco · Paraguay y Bolivia, 1932 a 1935</span><h1>Estrategias del Chaco</h1><p>Elegí un bando y recorré sus decisiones. Cada escenario es finito: hay pocas decisiones y cada una deja ver por qué ese bando pensaba como pensaba.</p></header>
+  <div class="tabs" role="tablist"><button class="tab" role="tab" data-a="tab" data-v="jugar" aria-selected="${S.tab === 'jugar'}">Escenarios</button><button class="tab" role="tab" data-a="tab" data-v="comparar" aria-selected="${S.tab === 'comparar'}">Comparar bandos</button></div>${cuerpo}`;
+  if (foco) { const f = $('#foco'); if (f) f.focus({ preventScroll: true }); }
+}
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (a === 'tab') { S.tab = v; }
+  else if (a === 'lado') { S.side = v; }
+  else if (a === 'abrir') { const e = esc_(v); S.tab = 'jugar'; S.side = e.bando; S.id = v; S.st = nuevoEstado(e); S.fb = null; }
+  else if (a === 'volver') { S.id = null; S.st = null; S.fb = null; }
+  else if (a === 'reiniciar') { S.st = nuevoEstado(esc_(S.id)); S.fb = null; }
+  else if (a === 'elegir') { S.fb = { i: +v, next: elegir(esc_(S.id), S.st, +v) }; }
+  else if (a === 'seguir') {
+    S.st = S.fb.next; S.fb = null;
+    if (S.st.fin) { const e = esc_(S.id); S.done[S.id] = resultado(e, S.st); }
+  }
+  render(a === 'abrir' || a === 'seguir' || a === 'reiniciar');
+});
+render(false);
+</script>
+
+</body></html>
