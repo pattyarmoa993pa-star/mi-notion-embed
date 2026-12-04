@@ -1,0 +1,151 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>USS Water Witch 1855</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: carta hidrográfica; una columna, cadena lógica arriba, escenas debajo */
+:root{--bg:#e9eff0;--panel:#f7f9f8;--fg:#142a33;--mute:#4f6872;--line:#9fb5bb;--water:#bcd9df;--land:#e4dcc0;--py:#a8322a;--us:#1f4e8c;--mark:#f1d56b;
+--disp:'IM Fell English',Georgia,serif;--body:'Source Sans 3',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1d24;--panel:#152a33;--fg:#e3edee;--mute:#9bb3bb;--line:#3b5964;--water:#1c424f;--land:#3b3a2b;--py:#ee7b6f;--us:#7fb0ee;--mark:#8a7420;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1d24;--panel:#152a33;--fg:#e3edee;--mute:#9bb3bb;--line:#3b5964;--water:#1c424f;--land:#3b3a2b;--py:#ee7b6f;--us:#7fb0ee;--mark:#8a7420;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:17px/1.55 var(--body)}
+main{max-width:960px;margin:auto;padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:48px}
+h1,h2{font-family:var(--disp);font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,7vw,4rem)}h2{font-size:1.9rem;border-bottom:3px double var(--line);padding-bottom:6px}
+p{margin:0;max-width:68ch}section{display:flex;flex-direction:column;gap:14px;min-width:0}
+.k{font:600 .75rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+button{font:600 .92rem var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:8px 12px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--us);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.box{background:var(--panel);border:1px solid var(--line);padding:16px;min-width:0}
+svg{width:100%;height:auto;display:block;border:1px solid var(--line);background:var(--water)}
+svg text{font-family:var(--mono);fill:var(--fg)}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px}
+.chain button{text-align:left;display:flex;flex-direction:column;gap:2px}.chain small{font-family:var(--mono);opacity:.8}
+.fleet{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.ship{background:var(--panel);border:1px solid var(--line);padding:8px;font-size:.9rem;line-height:1.25;transition:opacity .2s}
+.ship b{display:block}.ship.off{opacity:.22}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.95rem}td,th{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;background:var(--panel)}
+.scroll{overflow-x:auto}
+input[type=range]{width:100%}
+.bar{height:22px;background:var(--us);min-width:3px}.bar.p{background:var(--py)}
+.amt{display:grid;grid-template-columns:1fr;gap:2px}
+a{color:var(--us)}ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+</style>
+<main>
+<header style="display:flex;flex-direction:column;gap:10px">
+<span class="k">Paraguay y Estados Unidos · 1854–1860</span>
+<h1>USS Water Witch: doce disparos en Itapirú</h1>
+<p>Un vapor de exploración, un fuerte sobre el Paraná y un marinero muerto. Casi cuatro años después, Estados Unidos envió 19 buques a pedir cuentas. El asunto terminó negociado, sin un nuevo combate.</p>
+</header>
+
+<section><h2>La lógica del acontecimiento</h2>
+<p>Toque cada eslabón para ver qué lo causó y qué provocó.</p>
+<div class="chain" id="chain"></div>
+<div class="box" id="chainOut" aria-live="polite"></div></section>
+
+<section><h2>Itapirú, 1 de febrero de 1855</h2>
+<p>Avance paso a paso y cambie de versión: los relatos no coinciden en todo.</p>
+<div class="row"><button id="vpy" aria-pressed="true">Versión paraguaya</button><button id="vus" aria-pressed="false">Versión estadounidense</button></div>
+<svg viewBox="0 0 600 300" role="img" aria-label="Croquis del Paraná frente a Itapirú">
+<path d="M0 0H600V75Q450 100 330 80T0 90Z" style="fill:var(--land)"/>
+<path d="M0 300H600V235Q430 205 300 240T0 225Z" style="fill:var(--land)"/>
+<ellipse cx="350" cy="160" rx="95" ry="26" style="fill:var(--land)"/>
+<text x="322" y="165" font-size="16">Isla Carayá</text>
+<text x="14" y="28" font-size="18">PARAGUAY</text><text x="14" y="284" font-size="18">CORRIENTES (Argentina)</text>
+<rect x="352" y="58" width="42" height="28" style="fill:var(--py)"/><text x="400" y="62" font-size="16">Fuerte de Itapirú</text>
+<text x="14" y="130" font-size="15">← río Paraguay</text><text x="470" y="130" font-size="15">aguas arriba →</text>
+<path id="shot" d="M372 86L330 120" fill="none" stroke-width="4" stroke-dasharray="7 6" style="stroke:var(--py)"/>
+<g id="boat" style="transition:transform .8s"><path d="M-30 -9H18L34 0L18 9H-30Z" style="fill:var(--us)"/><circle cx="-4" cy="0" r="8" style="fill:var(--panel);stroke:var(--us)"/><text x="-36" y="28" font-size="16">Water Witch</text></g>
+</svg>
+<span class="k">Croquis didáctico, sin escala. El recorrido es una representación.</span>
+<div class="row"><button id="prev">← Anterior</button><button id="next">Siguiente →</button><span class="k" id="stepN"></span></div>
+<div class="box" id="stepOut" aria-live="polite" style="min-height:130px"></div></section>
+
+<section><h2>La escuadra de 1858</h2>
+<p>19 buques, cerca de 200 cañones y unos 2.500 hombres, al mando del comodoro William B. Shubrick. El comisionado James B. Bowlin llevaba la negociación. Filtre por tipo.</p>
+<div class="row" id="filters"></div><div class="fleet" id="fleet"></div></section>
+
+<section><h2>El río como filtro</h2>
+<p>Deslice para remontar desde el Río de la Plata hasta Asunción.</p>
+<input type="range" id="river" min="0" max="3" value="0" aria-label="Tramo del río">
+<div class="row" style="justify-content:space-between"><span class="k">Montevideo</span><span class="k">Rosario / Paraná</span><span class="k">Corrientes</span><span class="k">Asunción</span></div>
+<div class="box" id="riverOut" aria-live="polite" style="min-height:120px"></div>
+<div class="scroll"><table>
+<tr><th>Factor</th><th style="color:var(--us)">Estados Unidos</th><th style="color:var(--py)">Paraguay</th></tr>
+<tr><td>Medios</td><td>Mezcla de veleros de mar y vapores, varios fletados y luego comprados</td><td>Baterías en tierra y conocimiento del río</td></tr>
+<tr><td>Terreno</td><td>Calado y bancos de arena limitaron a parte de la flota; varios buques vararon</td><td>Humaitá dominaba el paso hacia Asunción</td></tr>
+<tr><td>Fuerza</td><td>Unos 2.500 hombres</td><td>Unos 12.000 hombres en Humaitá y, según la prensa paraguaya, 16.000 de reserva</td></tr>
+</table></div></section>
+
+<section><h2>El desenlace</h2>
+<p>Con Justo José de Urquiza como mediador, Bowlin y Carlos Antonio López acordaron en Asunción.</p>
+<div class="row"><button class="d" data-d="0" aria-pressed="true">El incidente</button><button class="d" data-d="1" aria-pressed="false">El comercio</button><button class="d" data-d="2" aria-pressed="false">La compañía de Hopkins</button></div>
+<div class="box" id="dOut" aria-live="polite" style="min-height:190px"></div></section>
+
+<section><h2>Póngase a prueba</h2>
+<div class="box"><p><b>¿Qué explica mejor que no hubiera guerra?</b></p>
+<div class="row" style="margin-block:10px"><button class="q">Solo la bajante del río</button><button class="q">Solo las defensas</button><button class="q">Una combinación</button></div>
+<p id="qOut" aria-live="polite"></p></div></section>
+
+<section><h2>Lo que conviene saber</h2>
+<ul>
+<li><b>Canal:</b> la versión paraguaya sostiene que el buque entró en un cauce vedado. El informe del capitán Page dice que usó el canal más cercano a Corrientes.</li>
+<li><b>Llegada a Asunción (enero de 1859):</b> unas fuentes dicen que subieron el Fulton y el Water Witch. Otra indica que solo subió el Fulton y que el Water Witch fue invitado después del acuerdo. La fecha varía entre el 24 y el 25.</li>
+<li><b>Indemnización:</b> figura como 10.000 dólares o 10.000 pesos según la fuente.</li>
+<li><b>Lo que se dejó fuera:</b> las cadenas, los brulotes y las piezas fundidas en Ybycuí para 1859, porque no hallé respaldo en lo consultado. Tampoco se afirma que 17 buques quedaran varados.</li>
+</ul></section>
+
+<section><h2>Fuentes</h2><ul>
+<li><a href="https://en.wikipedia.org/wiki/Paraguay_expedition">Wikipedia: Paraguay expedition</a></li>
+<li><a href="https://www.ultimahora.com/la-guerra-que-no-fue-n996828">Última Hora: La guerra que no fue</a></li>
+<li><a href="https://www.ultimahora.com/incidente-entre-paraguay-y-eeuu-un-episodio-poco-conocido-de-1859">Última Hora: Un episodio poco conocido de 1859</a></li>
+<li><a href="https://claudeberube.substack.com/p/lessons-from-the-water-witch-incident">C. Berube: Lessons from the Water Witch incident</a></li>
+<li><a href="https://history.navy.mil/research/histories/ship-histories/danfs/w/water-witch-iii.html">US Navy (DANFS): Water Witch</a></li>
+</ul></section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const press=(list,b)=>list.forEach(x=>x.setAttribute('aria-pressed',x===b));
+const C=[
+['1854','Tensión previa','El gobierno paraguayo choca con el cónsul y empresario Edward Hopkins. El Water Witch lo saca del país y las relaciones se agrian.','Desconfianza hacia el buque y sus oficiales.'],
+['Oct. 1854','El decreto','Paraguay prohíbe a los buques de guerra extranjeros navegar sus cauces interiores.','Queda trazada la regla que se discutirá en Itapirú.'],
+['Feb. 1855','El choque','El Water Witch remonta el Paraná frente a Itapirú y no se detiene.','Muere el timonel Samuel Chaney y el buque se retira averiado.'],
+['1857–58','La autorización','El presidente Buchanan pide satisfacción. El 2 de junio de 1858 el Congreso autoriza medidas armadas.','El incidente y los reclamos comerciales se tramitan juntos.'],
+['1858–59','La expedición','19 buques parten hacia el Río de la Plata. Paraguay concentra tropas en el sur.','Presión militar de un lado, disuasión del otro.'],
+['Feb. 1859','El acuerdo','Mediación de Urquiza y negociación directa en Asunción.','Pesar por el incidente, compensación y nuevo tratado.'],
+['Ago. 1860','El arbitraje','Una comisión examina el reclamo de la compañía de Hopkins.','Resuelve que Paraguay no le debe nada.']];
+C.forEach((c,i)=>{const b=document.createElement('button');b.innerHTML=`<small>${c[0]}</small>${c[1]}`;b.onclick=()=>showC(i);$('chain').append(b)});
+function showC(i){const bs=[...$('chain').children];press(bs,bs[i]);const c=C[i];$('chainOut').innerHTML=`<p>${i?`<span class="k">Viene de: ${C[i-1][1]}</span><br>`:''}<b>${c[2]}</b><br>Consecuencia: ${c[3]}</p>`}
+showC(0);
+let v=0,s=0;
+const S=[
+{x:90,y:195,t:['Aproximación','El vapor, al mando del teniente William N. Jeffers, sube por el Paraná en un canal que Paraguay considera vedado.','El vapor, al mando de Jeffers en ausencia del capitán Page, sube por el río limítrofe con permiso argentino y llega a varar.']},
+{x:220,y:122,y2:195,t:['La advertencia','Se le entrega una notificación escrita, que Jeffers rechaza.','Una canoa se acerca con un papel en español. Jeffers ordena seguir.']},
+{x:270,y:115,y2:195,shot:1,t:['Salvas','El fuerte hace tres disparos sin bala y uno por la proa. El buque no se detiene.','El fuerte hace dos disparos sin bala.']},
+{x:315,y:115,y2:198,shot:1,t:['Fuego real','El fuerte, comandado por Vicente Duarte, dispara 12 veces en total. Hay 10 impactos.','Un proyectil impacta y hiere de muerte al timonel Samuel Chaney. El informe de Page cuenta 10 impactos.']},
+{x:315,y:115,y2:198,shot:1,t:['Respuesta','El buque responde. No se informan pérdidas paraguayas de importancia.','El buque responde con obuses. Jeffers cree haber desmontado un cañón y causado algunas bajas.']},
+{x:130,y:125,y2:200,t:['Retirada','Con una rueda de paletas inutilizada, el vapor retrocede llevado por la corriente.','Con una rueda dañada, Jeffers describe un repliegue deliberado.']}];
+function draw(){const p=S[s],y=v?(p.y2||p.y):(p.y2?122:p.y);const yy=v?y:(s===0?122:y);
+$('boat').style.transform=`translate(${p.x}px,${yy}px)`;
+$('shot').style.display=p.shot?'':'none';$('shot').setAttribute('d',`M372 86L${p.x+20} ${yy-8}`);
+$('stepOut').innerHTML=`<p><span class="k">${v?'Según Estados Unidos':'Según Paraguay'}</span><br><b>${p.t[0]}.</b> ${p.t[v+1]}</p>`;
+$('stepN').textContent=`Paso ${s+1} de ${S.length}`;$('prev').disabled=!s;$('next').disabled=s===S.length-1}
+$('prev').onclick=()=>{s--;draw()};$('next').onclick=()=>{s++;draw()};
+$('vpy').onclick=e=>{v=0;press([$('vpy'),$('vus')],$('vpy'));draw()};$('vus').onclick=()=>{v=1;press([$('vpy'),$('vus')],$('vus'));draw()};draw();
+const F={'Fragata':['Sabine','St. Lawrence'],'Corbeta':['Falmouth','Preble'],'Bergantín':['Dolphin','Bainbridge','Perry'],'Vapor':['Fulton','Water Witch','Memphis','Atlanta','Caledonia','Southern Star','Westernport','M. W. Chapin','Metacomet','Harriet Lane'],'Almacén':['Supply','Release']};
+Object.entries(F).forEach(([t,n])=>n.forEach(x=>{const d=document.createElement('div');d.className='ship';d.dataset.t=t;d.innerHTML=`<b>${x}</b><span class="k">${t}</span>`;$('fleet').append(d)}));
+['Todos',...Object.keys(F)].forEach((t,i)=>{const b=document.createElement('button');b.textContent=`${t} (${i?F[t].length:19})`;b.setAttribute('aria-pressed',!i);b.onclick=()=>{press([...$('filters').children],b);[...$('fleet').children].forEach(d=>d.classList.toggle('off',!!i&&d.dataset.t!==t))};$('filters').append(b)});
+const R=[['Montevideo, 30 de diciembre de 1858','Todos menos dos buques zarpan río arriba.'],['Rosario y Paraná','Parte de la escuadra queda en estos puertos. Algunos buques varan y el Harriet Lane ayuda a liberarlos.'],['Corrientes','Hasta aquí llegan otros buques. La mayor parte de la fuerza no entra en Paraguay.'],['Asunción, enero de 1859','El Fulton lleva a Bowlin y Shubrick a negociar. La presión de la escuadra queda a sus espaldas.']];
+const river=()=>{const r=R[$('river').value];$('riverOut').innerHTML=`<p><b>${r[0]}</b><br>${r[1]}</p>`};$('river').oninput=river;river();
+const bar=(l,n,c)=>`<div class="amt"><span>${l}</span><div class="bar ${c}" style="width:${n/5000}%"></div></div>`;
+const D=['<p>Paraguay expresa su pesar sin admitir culpa y compensa a la familia de Chaney.</p>'+bar('Compensación pagada a la familia: 10.000',10000,'p'),
+'<p>El 4 de febrero de 1859 se firma un Tratado de Amistad, Comercio y Navegación, ratificado en 1860. Estados Unidos obtiene acceso comercial y fluvial en términos recíprocos.</p>',
+'<p>El reclamo comercial pasa a una comisión arbitral, que en agosto de 1860 no le reconoce nada. Buchanan rechazó el fallo.</p>'+bar('Expectativa de la compañía: al menos 250.000 dólares',250000,'')+bar('Fallo arbitral: 0',0,'p')];
+const ds=[...document.querySelectorAll('.d')];ds.forEach(b=>b.onclick=()=>{press(ds,b);$('dOut').innerHTML=D[b.dataset.d]});$('dOut').innerHTML=D[0];
+const qs=[...document.querySelectorAll('.q')];qs.forEach((b,i)=>b.onclick=()=>{press(qs,b);$('qOut').textContent=(i===2?'Es la lectura más completa. ':'Pesó, pero no alcanza por sí sola. ')+'El río, las defensas, la mediación de Urquiza y la disposición de ambas partes a negociar actuaron juntos. Es una interpretación y los historiadores difieren en cuánto pesó cada factor.'});
+</script>
+
+</body></html>
